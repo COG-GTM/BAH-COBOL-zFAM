@@ -123,6 +123,7 @@
        01  ZFAM090                PIC  X(08) VALUE 'ZFAM090 '.
        01  CSSL-ABS               PIC S9(15) COMP-3 VALUE ZEROES.
 
+       01  HTTP-STATUS-401        PIC  9(03) VALUE 401.
        01  HTTP-STATUS-503        PIC  9(03) VALUE 503.
        01  HTTP-STATUS-507        PIC  9(03) VALUE 507.
 
@@ -245,6 +246,40 @@
        01  TEXT-PLAIN             PIC  X(56) VALUE 'text/plain'.
 
       *****************************************************************
+      * Range DELETE authorization resources.                         *
+      * FAxxSD is the security definition document template.  The     *
+      * layout of each entry is described in howto_define_security.md *
+      *****************************************************************
+       01  REQUEST-PATH           PIC X(512) VALUE SPACES.
+       01  REQUEST-PATH-LENGTH    PIC S9(08) COMP VALUE ZEROES.
+       01  AUTH-TYPE              PIC S9(08) COMP VALUE ZEROES.
+       01  AUTH-USERID            PIC  X(08) VALUE SPACES.
+       01  AUTH-ALLOWED           PIC  X(01) VALUE 'N'.
+
+       01  ZFAM-SD.
+           02  SD-TRANID          PIC  X(04) VALUE 'FA##'.
+           02  FILLER             PIC  X(02) VALUE 'SD'.
+           02  FILLER             PIC  X(42) VALUE SPACES.
+
+       01  SD-TOKEN               PIC  X(16) VALUE SPACES.
+       01  SD-LENGTH              PIC S9(08) COMP VALUE ZEROES.
+       01  SD-OFFSET              PIC S9(08) COMP VALUE ZEROES.
+       01  SD-PREFIX-LENGTH       PIC S9(08) COMP VALUE 54.
+       01  SD-ENTRY-LENGTH        PIC S9(08) COMP VALUE 58.
+       01  SD-DELETE              PIC  X(06) VALUE 'DELETE'.
+
+       01  SD-ENTRY.
+           02  FILLER             PIC  X(05).
+           02  SD-USER            PIC  X(08).
+           02  FILLER             PIC  X(01).
+           02  SD-TYPE            PIC  X(06).
+           02  FILLER             PIC  X(01).
+           02  SD-BASIC-MODE      PIC  X(01).
+           02  FILLER             PIC  X(36).
+
+       01  SD-BUFFER              PIC  X(32000) VALUE SPACES.
+
+      *****************************************************************
       * zFAM FILE record definition.                                  *
       *****************************************************************
        COPY ZFAMFFC.
@@ -281,12 +316,14 @@
        1000-INITIALIZE.
            MOVE EIBTRNID(3:2)     TO FK-TRANID(3:2)
                                      FF-TRANID(3:2)
-                                     DC-TRANID(3:2).
+                                     DC-TRANID(3:2)
+                                     SD-TRANID(3:2).
 
            EXEC CICS ASKTIME ABSTIME(CURRENT-ABS) NOHANDLE
            END-EXEC.
 
            PERFORM 1100-HTTP-HEADER        THRU 1100-EXIT.
+           PERFORM 1200-AUTHORIZE          THRU 1200-EXIT.
 
        1000-EXIT.
            EXIT.
@@ -330,6 +367,113 @@
            END-EXEC.
 
        1100-EXIT.
+           EXIT.
+
+      *****************************************************************
+      * Authorize the range DELETE before any record is deleted or    *
+      * the request is replicated.  Fail closed with STATUS(401)      *
+      * unless the request runs under a RACF user ID authenticated by *
+      * the TCPIPSERVICE and that user ID has Basic Mode 'Delete'     *
+      * access in the FAxxSD security document template.              *
+      * Requests from the partner Data Center (/replicate) were       *
+      * authorized by the originating Data Center.                    *
+      *****************************************************************
+       1200-AUTHORIZE.
+           MOVE LENGTH OF REQUEST-PATH      TO REQUEST-PATH-LENGTH.
+
+           EXEC CICS WEB EXTRACT
+                PATH      (REQUEST-PATH)
+                PATHLENGTH(REQUEST-PATH-LENGTH)
+                NOHANDLE
+           END-EXEC.
+
+           IF  EIBRESP            NOT EQUAL DFHRESP(NORMAL)
+           OR  REQUEST-PATH(1:10) NOT EQUAL REPLICATE
+               PERFORM 1210-AUTHENTICATE  THRU 1210-EXIT
+               PERFORM 1220-READ-SD       THRU 1220-EXIT
+               PERFORM 1230-SCAN-SD       THRU 1230-EXIT
+                   VARYING SD-OFFSET FROM SD-PREFIX-LENGTH
+                                     BY   SD-ENTRY-LENGTH
+                   UNTIL SD-OFFSET + SD-ENTRY-LENGTH GREATER THAN
+                         SD-LENGTH
+                   OR    AUTH-ALLOWED EQUAL 'Y'
+               IF  AUTH-ALLOWED NOT EQUAL 'Y'
+                   MOVE HTTP-STATUS-401      TO CA090-STATUS
+                   MOVE '02'                 TO CA090-REASON
+                   PERFORM 9998-ZFAM090    THRU 9998-EXIT.
+
+       1200-EXIT.
+           EXIT.
+
+      *****************************************************************
+      * The TCPIPSERVICE must authenticate the client, so the task    *
+      * runs under the client's RACF user ID.                         *
+      *****************************************************************
+       1210-AUTHENTICATE.
+           EXEC CICS EXTRACT TCPIP
+                AUTHENTICATE(AUTH-TYPE)
+                NOHANDLE
+           END-EXEC.
+
+           IF  EIBRESP   EQUAL DFHRESP(NORMAL)
+           AND AUTH-TYPE NOT EQUAL DFHVALUE(NOAUTHENTIC)
+               EXEC CICS ASSIGN USERID(AUTH-USERID) NOHANDLE
+               END-EXEC
+           ELSE
+               MOVE SPACES                   TO AUTH-USERID.
+
+           IF  AUTH-USERID EQUAL SPACES
+           OR  AUTH-USERID EQUAL LOW-VALUES
+               MOVE HTTP-STATUS-401          TO CA090-STATUS
+               MOVE '01'                     TO CA090-REASON
+               PERFORM 9998-ZFAM090        THRU 9998-EXIT.
+
+           MOVE AUTH-USERID                  TO CA090-USERID.
+
+       1210-EXIT.
+           EXIT.
+
+      *****************************************************************
+      * Retrieve the FAxxSD security document template.               *
+      * When FAxxSD is not defined, no user has range DELETE access.  *
+      *****************************************************************
+       1220-READ-SD.
+           EXEC CICS DOCUMENT CREATE DOCTOKEN(SD-TOKEN)
+                TEMPLATE(ZFAM-SD)
+                NOHANDLE
+           END-EXEC.
+
+           MOVE LENGTH OF SD-BUFFER          TO SD-LENGTH.
+
+           IF  EIBRESP EQUAL DFHRESP(NORMAL)
+               EXEC CICS DOCUMENT RETRIEVE
+                    DOCTOKEN (SD-TOKEN)
+                    INTO     (SD-BUFFER)
+                    LENGTH   (SD-LENGTH)
+                    MAXLENGTH(SD-LENGTH)
+                    DATAONLY
+                    NOHANDLE
+               END-EXEC.
+
+           IF  EIBRESP NOT EQUAL DFHRESP(NORMAL)
+               MOVE ZEROES                   TO SD-LENGTH.
+
+       1220-EXIT.
+           EXIT.
+
+      *****************************************************************
+      * Check one FAxxSD User= entry for 'Delete' access in Basic     *
+      * Mode (column 22) for the authenticated user ID.               *
+      *****************************************************************
+       1230-SCAN-SD.
+           MOVE SD-BUFFER(SD-OFFSET + 1:SD-ENTRY-LENGTH) TO SD-ENTRY.
+
+           IF  FUNCTION UPPER-CASE(SD-USER)       EQUAL AUTH-USERID
+           AND FUNCTION UPPER-CASE(SD-TYPE)       EQUAL SD-DELETE
+           AND FUNCTION UPPER-CASE(SD-BASIC-MODE) EQUAL 'X'
+               MOVE 'Y'                      TO AUTH-ALLOWED.
+
+       1230-EXIT.
            EXIT.
 
       *****************************************************************

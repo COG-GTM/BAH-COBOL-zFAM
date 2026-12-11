@@ -82,3 +82,16 @@ User=RACF0002,Delete,xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx ¦
                 - All users have full access to the data  
     - No Basic Authorization. **no access allowed**
 
+## Range DELETE (zFAM-RangeBegin / zFAM-RangeEnd, ?Delete=*)
+A range DELETE removes up to 1,000 records per request from both the KEY and FILE stores, so it always requires an
+authenticated RACF user with "Delete" access, regardless of the HTTP/HTTPS mode and read only settings above.
+- The request must arrive on a TCPIPService that authenticates the client, such as ZFAMNSSL with AUTHENTICATE(BASIC).
+  The authenticated RACF user id is the user id of the zFAM task.
+    - No authenticated user id, **STATUS(401) 01-003, no records deleted**
+- The security document template, FA01SD, must exist and have a "User=" entry for the user id with Access Type
+  "Delete" and an "x" in column 22 (Basic Mode).
+    - No security document template, no matching user or no "x" in column 22, **STATUS(401) 02-003, no records
+      deleted**
+- Range DELETE requests replicated from the partner data center (/replicate) were authorized by the originating
+  data center.
+

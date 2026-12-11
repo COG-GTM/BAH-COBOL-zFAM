@@ -17,8 +17,14 @@ The default CICS userid will need access to run each instance of the transaction
 transactions be reserved for the service. The supplied definitions assume the ZFAM transactions will begin with "FA"
 giving a range of FA00 to FAZZ.
 
-For those implementations using https and a TCPIPService definition with the AUTHENTICATE parameter set to BASIC, the
-authenticated userid will also need access to the transaction.
+The http TCPIPService definition, ZFAMNSSL, is defined with AUTHENTICATE(BASIC), so clients must send RACF credentials
+in an "Authorization: Basic" header. For ZFAMNSSL, and for those implementations using https and a TCPIPService
+definition with the AUTHENTICATE parameter set to BASIC, the authenticated userid will also need access to the
+transaction.
+
+Range DELETE requests (zFAM-RangeBegin/zFAM-RangeEnd headers or ?Delete=*) require an authenticated userid with
+"Delete" access in the FAxxSD security document template; otherwise they are rejected with STATUS(401). See
+[security definition](./howto_define_security.md).
 
 Administrators should have access to transaction FPLT to start the expiration process.
 

@@ -131,7 +131,7 @@
         Mode: Basic and Query  
         Request Only  
         Valid Values: Key string 1 to 255 characters, no embedded spaces  
-        Used with the DELETE method to control a range of values to be deleted. Represents the 1 to 255 character key value to start deleting at. The maximum number of records deleted in a single request is 1,000.
+        Used with the DELETE method to control a range of values to be deleted. Represents the 1 to 255 character key value to start deleting at. The maximum number of records deleted in a single request is 1,000. Requires an authenticated RACF user with "Delete" access in the FAxxSD [security definition](./howto_define_security.md).
 
     - zFAM-RangeEnd: @string_value@  
         Optional  
