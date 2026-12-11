@@ -90,10 +90,11 @@ authenticated RACF user with "Delete" access, regardless of the HTTP/HTTPS mode 
     - No authenticated user id, **STATUS(401) 01-003, no records deleted**
 - Range DELETE is not available over HTTP (ZFAMNSSL). With a security document template, HTTP Mode rejects PUT, POST
   and DELETE (STATUS(401) 05-001); without one, the range DELETE is rejected with STATUS(401) 02-003.
-- The security document template, FA01SD, must exist and have a "User=" entry for the user id with Access Type
-  "Delete" and an "x" in column 22 (Basic Mode).
-    - No security document template, no matching user or no "x" in column 22, **STATUS(401) 02-003, no records
-      deleted**
+- The security document template, FA01SD, must exist and have a "User=" entry for the user id (case sensitive) with
+  Access Type "Delete" and an "x" in column 22 (Basic Mode).
+    - No matching user, **STATUS(401) 06-001, no records deleted**
+    - Matching "Delete" entry without an "x" in column 22, **STATUS(401) 10-001, no records deleted**
+    - No security document template, or no matching "Delete" entry, **STATUS(401) 02-003, no records deleted**
 - Range DELETE requests replicated from the partner data center (/replicate) were authorized by the originating
   data center.
 
