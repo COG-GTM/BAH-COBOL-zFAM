@@ -22,6 +22,10 @@ in an "Authorization: Basic" header. For ZFAMNSSL, and for those implementations
 definition with the AUTHENTICATE parameter set to BASIC, the authenticated userid will also need access to the
 transaction.
 
+Existing installations: rerunning CSDZFAMN does not change a ZFAMNSSL definition that is already on the CSD. Alter it
+with `ALTER TCPIPSERVICE(ZFAMNSSL) GROUP(ZFAM) AUTHENTICATE(BASIC)` (CEDA or DFHCSDUP), then close, discard and
+reinstall the TCPIPService.
+
 Range DELETE requests (zFAM-RangeBegin/zFAM-RangeEnd headers or ?Delete=*) require an authenticated userid with
 "Delete" access in the FAxxSD security document template; otherwise they are rejected with STATUS(401). Send them to
 the https port with @auth@ set to BASIC; they are not available over http. See
