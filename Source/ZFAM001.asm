@@ -389,7 +389,7 @@ SY_0010  DS   0H
                QUERYSTRLEN(L_QUERY)                                    X
                NOHANDLE
 *
-         XC    C_USER,C_USER           Clear UserID   (STORAGECLEAR(NO))
+         XC    C_USER,C_USER           Clear UserID (STORAGECLEAR(NO))
          XC    C_PASS,C_PASS           Clear Password
          MVC   C_USERID,HEX_40         Clear logging UserID
          MVI   W_PREFIX,X'00'          Clear replicate flag

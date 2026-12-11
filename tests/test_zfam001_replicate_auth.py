@@ -256,6 +256,7 @@ class ReplicateAuthTest(unittest.TestCase):
             mem["W_PREFIX"][0] = 0xFF
             Zfam001.put(mem, "C_USER", VALID_USER)
             Zfam001.put(mem, "C_USERID", VALID_USER)
+            Zfam001.put(mem, "C_PASS", VALID_PASS)
         return mem
 
     def test_partner_paths_rejected_on_data_ports(self):
@@ -301,6 +302,7 @@ class ReplicateAuthTest(unittest.TestCase):
         self.assertEqual(end, "SY_0050")
         self.assertNotEqual(mem["W_PREFIX"][0], 0xFF)
         self.assertNotEqual(mem["C_USER"].decode(EBCDIC).strip(), VALID_USER)
+        self.assertNotEqual(mem["C_PASS"].decode(EBCDIC).strip(), VALID_PASS)
 
     def test_datastore_never_inherits_stale_replicate_flag(self):
         for scheme, svc in DATA_PORTS:
