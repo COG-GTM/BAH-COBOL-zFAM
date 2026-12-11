@@ -127,7 +127,7 @@ class Zfam001:
         return mem[m.group(1)], int(m.group(2) or 0), (int(m.group(3)) if m.group(3) else None)
 
     def run(self, mem, scheme, method, path, tcpips="ZFAMNSSL", auth=None,
-            extract_tcpip_resp=0):
+            extract_tcpip_resp=0, extract_resp2=0):
         calls = {"verify": None, "extract_tcpip": 0}
         pc, cc = self.labels["SY_0010"], 0
         for _ in range(2000):
@@ -174,7 +174,7 @@ class Zfam001:
                 self.zdecode(mem)
             elif op == "EXEC":
                 self.cics(mem, operands, calls, scheme, method, path, tcpips, auth,
-                          extract_tcpip_resp)
+                          extract_tcpip_resp, extract_resp2)
             elif op in ("DS", "LA", "ST", "L", "USING", "DROP", ""):
                 pass
             else:
@@ -191,7 +191,8 @@ class Zfam001:
     def word(mem, name, value):
         mem[name][:] = value.to_bytes(4, "big")
 
-    def cics(self, mem, cmd, calls, scheme, method, path, tcpips, auth, extract_resp):
+    def cics(self, mem, cmd, calls, scheme, method, path, tcpips, auth, extract_resp,
+             extract_resp2):
         if cmd.startswith("CICS WEB WRITE"):
             return
         if cmd.startswith("CICS WEB EXTRACT"):
@@ -200,12 +201,13 @@ class Zfam001:
             self.put(mem, "W_PATH", path)
             self.word(mem, "L_QUERY", 0)
             self.word(mem, "EIBRESP", 0)
-            self.word(mem, "EIBRESP2", 0)
+            self.word(mem, "EIBRESP2", extract_resp2)
         elif cmd.startswith("CICS EXTRACT TCPIP"):
             calls["extract_tcpip"] += 1
             field = re.search(r"TCPIPSERVICE\((\w+)\)", cmd).group(1)
             self.put(mem, field, tcpips)
             self.word(mem, "EIBRESP", extract_resp)
+            self.word(mem, "EIBRESP2", 0)
         elif cmd.startswith("CICS WEB READ HTTPHEADER"):
             if auth is None:
                 self.word(mem, "EIBRESP", 13)
@@ -275,6 +277,14 @@ class ReplicateAuthTest(unittest.TestCase):
                                extract_tcpip_resp=16)
         self.assertTrue(end.startswith("ER_401"), end)
         self.assertNotEqual(mem["W_PREFIX"][0], 0xFF)
+
+    def test_partner_path_length_exceeded_still_rejected(self):
+        for prefix in ("/replicate", "/deplicate"):
+            with self.subTest(prefix=prefix):
+                mem = self.storage(False)
+                end, _ = self.prog.run(mem, "HTTP", "PUT", prefix + PATH_TAIL, "ZFAMREPL",
+                                       extract_resp2=30)
+                self.assertEqual(end, "ER_41402")
 
     def test_replicate_on_replication_service_still_trusted(self):
         for method in METHODS:

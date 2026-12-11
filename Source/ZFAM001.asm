@@ -394,6 +394,12 @@ SY_0010  DS   0H
          MVC   C_USERID,HEX_40         Clear logging UserID
          MVI   W_PREFIX,X'00'          Clear replicate flag
 *
+         CLC   L_QUERY,MAX_QS          Query string maximum exceeded?
+         BC    B'0010',ER_41401        ... yes, set return code
+*
+         CLC   EIBRESP2,=F'30'         Path length exceeded?
+         BC    B'1000',ER_41402        ... yes, set return code
+*
          CLC   W_PATH(10),REPLIC8      URI '/replicate' prefix?
          BC    B'1000',SY_0012         ... yes, verify TCPIPSERVICE
          CLC   W_PATH(10),DEPLIC8      URI '/deplicate' prefix?
@@ -422,12 +428,6 @@ SY_0012  DS   0H
          MVI   W_PREFIX,X'FF'          ... yes, set replicate flag
 *
 SY_0014  DS   0H
-         CLC   L_QUERY,MAX_QS          Query string maximum exceeded?
-         BC    B'0010',ER_41401        ... yes, set return code
-*
-         CLC   EIBRESP2,=F'30'         Path length exceeded?
-         BC    B'1000',ER_41402        ... yes, set return code
-*
          CLC   W_SCHEME,DFHVALUE(HTTP) HTTP (non-SSL) request?
          BC    B'1000',SY_0050         ... yes, skip READ HTTPHEADER
 *
