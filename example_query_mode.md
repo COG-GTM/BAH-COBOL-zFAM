@@ -1,6 +1,8 @@
 #Query Mode Examples:
 We'll load a small zFAM instance to store some basic MLB team data in. The examples will show how to insert, update, delete and retrieve from the datastore.
 
+The zFAM http port (ZFAMNSSL) requires Basic Authentication. Add an `Authorization: Basic BASE64ENCODEDUSERANDPASS==` header to every request; it is omitted from the request headers below.
+
 Create a Query Mode zFAM instance with the following field definitions. Refer to [howto_define_query_mode](./howto_define_query_mode.md) to setup the columns and files. 
 - team_id: 10 characters {**PRIMARY KEY**, short name for teams, like 'dodgers'}
 - team: 50 character {full team name}

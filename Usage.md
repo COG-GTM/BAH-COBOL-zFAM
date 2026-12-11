@@ -94,12 +94,12 @@
         When a record being stored or retrieved is not to be translated between EBCDIC and ASCII, set the content type to anything other than text/\*. When a record being stored or retrieved is to be translated between EBCDIC and ASCII (text information accessible to all platforms), set the content type to text/\* (text/anything). All content type of text/\* will be translated between EBCDIC and ASCII on GET, POST, and PUT requests.
 	
     - Authorization: @Basic Auth Mode@  
-        Optional  
+        Required on the http port (ZFAMNSSL, AUTHENTICATE(BASIC)) and on an https port defined with AUTHENTICATE(BASIC)  
         Method: GET/POST/PUT/DELETE  
         Mode: Basic and Query  
         Request Only  
         Valid Values: Standard basic authorization string, base 64 encoded user:password  
-        This is a standard HTTP header and used with the HTTPS requests. Standard basic mode authorization syntax where the RACF user and password are encoded base64 values.  
+        This is a standard HTTP header. RACF authenticates the user and password before zFAM processes the request. Standard basic mode authorization syntax where the RACF user and password are encoded base64 values.  
         `Authorization: Basic BASE64ENCODEDUSERANDPASS==`
 
     - zFAM-Modulo: 99  
