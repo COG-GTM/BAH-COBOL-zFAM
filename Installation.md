@@ -292,7 +292,7 @@ When upgrading an existing instance, DEFFA## does not replace URIMAPs that are a
 `ALTER URIMAP(FA##R) GROUP(FA##) SCHEME(HTTP) TCPIPSERVICE(ZFAMREPL)` and the same for `URIMAP(FA##D)`, replacing
 ## with the value of @id@, then reinstall the instance group. If FA##DC points the partner at an HTTPS or data port URL, change it to
 `http://<partner host>:@rep_port@`, rerun FA##DC and reinstall the document template in both environments. Otherwise
-replication requests from the partner are rejected with 401 (reason 15).
+the partner's replication requests are rejected.
 
 To enable replication for an instance of ZFAM, edit FA##DC in the JCL library and modify the SYSUT1 DD. The valid values
 for type are AA, AS and A1. AA is for active-active replication. AS is for active-standby and A1 is stand alone. The
