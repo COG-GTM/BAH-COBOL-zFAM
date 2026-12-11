@@ -468,7 +468,7 @@
        1230-SCAN-SD.
            MOVE SD-BUFFER(SD-OFFSET + 1:SD-ENTRY-LENGTH) TO SD-ENTRY.
 
-           IF  FUNCTION UPPER-CASE(SD-USER)       EQUAL AUTH-USERID
+           IF  SD-USER                            EQUAL AUTH-USERID
            AND FUNCTION UPPER-CASE(SD-TYPE)       EQUAL SD-DELETE
            AND FUNCTION UPPER-CASE(SD-BASIC-MODE) EQUAL 'X'
                MOVE 'Y'                      TO AUTH-ALLOWED.

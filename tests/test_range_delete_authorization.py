@@ -117,9 +117,14 @@ class RangeDeleteAuthorizationTest(unittest.TestCase):
 
     def test_authenticated_user_with_delete_access_deletes_range(self):
         sd = [sd_entry('RANGEDEL', 'Read', 'x'),
-              sd_entry('rangedel', 'delete', 'X')]
+              sd_entry('RANGEDEL', 'delete', 'X')]
         self.assert_deleted(
             self.range_delete(auth='BASIC', userid='RANGEDEL', sd=sd))
+
+    def test_user_id_match_is_case_sensitive_like_zfam001(self):
+        sd = [sd_entry('rangedel', 'Delete', 'x')]
+        self.assert_rejected(
+            self.range_delete(auth='BASIC', userid='RANGEDEL', sd=sd), '02')
 
     def test_partner_data_center_replication_is_not_blocked(self):
         self.assert_deleted(self.range_delete(
