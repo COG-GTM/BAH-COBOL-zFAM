@@ -284,8 +284,13 @@ the job has completed, install the ZFAMREPL definition. This should be done in b
 
 Replication requests (`/replicate` and `/deplicate`) do not carry Basic Authentication credentials. ZFAM001 trusts them
 only when they arrive on the ZFAMREPL TCPIPService and returns 401 (reason 15) for the same paths on any other port.
-The `/replicate` and `/deplicate` URIMAPs are also bound to the replication port. Restrict the replication port with a
-firewall so that only the partner environment can reach it.
+The `/replicate` and `/deplicate` URIMAPs are also bound to the ZFAMREPL TCPIPService. Restrict the replication port
+with a firewall so that only the partner environment can reach it.
+
+When upgrading an existing instance, reinstall the instance group from a regenerated CSDFA## so the replication URIMAPs
+pick up the TCPIPService binding. If FA##DC points the partner at an HTTPS or data port URL, change it to
+`http://<partner host>:@rep_port@`, rerun FA##DC and reinstall the document template in both environments. Otherwise
+replication requests from the partner are rejected with 401 (reason 15).
 
 To enable replication for an instance of ZFAM, edit FA##DC in the JCL library and modify the SYSUT1 DD. The valid values
 for type are AA, AS and A1. AA is for active-active replication. AS is for active-standby and A1 is stand alone. The

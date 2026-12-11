@@ -365,19 +365,18 @@ def urimaps(rdo_lines):
 
 
 class ReplicationUrimapTest(unittest.TestCase):
-    def test_replication_urimaps_bound_to_replication_port(self):
+    def test_replication_urimaps_bound_to_replication_service(self):
         config = read_text(os.path.join(ROOT, "Source", "CONFIG.txt"))
         deffa = rexxrepl(read_text(os.path.join(ROOT, "JCL", "DEFFA##.jcl")), config)
         csd = rexxrepl(read_text(os.path.join(ROOT, "Source", "CSDFA##.rdo")),
                        instream_strings(deffa))
-        rep_port = next(l.split()[1] for l in config if l.split()[:1] == ["@rep_port@"])
         maps = urimaps(csd)
         for name in ("FA00R", "FA00D"):
             with self.subTest(urimap=name):
-                self.assertIn("PORT(%s)" % rep_port, maps[name])
-                self.assertNotIn("PORT(NO)", maps[name])
+                self.assertIn("TCPIPSERVICE(ZFAMREPL)", maps[name])
+                self.assertIn("SCHEME(HTTP)", maps[name])
                 self.assertNotIn("@", maps[name])
-        self.assertIn("PORT(NO)", maps["FA00"])
+        self.assertNotIn("TCPIPSERVICE(", maps["FA00"])
 
 
 if __name__ == "__main__":
