@@ -23,7 +23,8 @@ definition with the AUTHENTICATE parameter set to BASIC, the authenticated useri
 transaction.
 
 Range DELETE requests (zFAM-RangeBegin/zFAM-RangeEnd headers or ?Delete=*) require an authenticated userid with
-"Delete" access in the FAxxSD security document template; otherwise they are rejected with STATUS(401). See
+"Delete" access in the FAxxSD security document template; otherwise they are rejected with STATUS(401). Send them to
+the https port with @auth@ set to BASIC; they are not available over http. See
 [security definition](./howto_define_security.md).
 
 Administrators should have access to transaction FPLT to start the expiration process.
