@@ -283,12 +283,14 @@ To define the replication port, submit CSDZFAMR in the JCL library to define the
 the job has completed, install the ZFAMREPL definition. This should be done in both the primary and alternate environments.
 
 Replication requests (`/replicate` and `/deplicate`) do not carry Basic Authentication credentials. ZFAM001 trusts them
-only when they arrive on the ZFAMREPL TCPIPService and returns 401 (reason 15) for the same paths on any other port.
-The `/replicate` and `/deplicate` URIMAPs are also bound to the ZFAMREPL TCPIPService. Restrict the replication port
-with a firewall so that only the partner environment can reach it.
+only when they arrive on the ZFAMREPL TCPIPService. The `/replicate` and `/deplicate` URIMAPs are bound to ZFAMREPL,
+so CICS does not route those paths to zFAM on any other port. If a request on another port still reaches ZFAM001
+(for example through a URIMAP left over from an older install), ZFAM001 rejects it with 401 (reason 15). Restrict
+the replication port with a firewall so that only the partner environment can reach it.
 
-When upgrading an existing instance, reinstall the instance group from a regenerated CSDFA## so the replication URIMAPs
-pick up the TCPIPService binding. If FA##DC points the partner at an HTTPS or data port URL, change it to
+When upgrading an existing instance, DEFFA## does not replace URIMAPs that are already in the CSD. Run DFHCSDUP with
+`ALTER URIMAP(FA##R) GROUP(FA##) SCHEME(HTTP) TCPIPSERVICE(ZFAMREPL)` and the same for `URIMAP(FA##D)`, replacing
+## with the value of @id@, then reinstall the instance group. If FA##DC points the partner at an HTTPS or data port URL, change it to
 `http://<partner host>:@rep_port@`, rerun FA##DC and reinstall the document template in both environments. Otherwise
 replication requests from the partner are rejected with 401 (reason 15).
 
