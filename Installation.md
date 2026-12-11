@@ -282,6 +282,11 @@ number.
 To define the replication port, submit CSDZFAMR in the JCL library to define the ZFAMREPL TCPIPService definition. After
 the job has completed, install the ZFAMREPL definition. This should be done in both the primary and alternate environments.
 
+Replication requests (`/replicate` and `/deplicate`) do not carry Basic Authentication credentials. ZFAM001 trusts them
+only when they arrive on the ZFAMREPL TCPIPService and returns 401 (reason 15) for the same paths on any other port.
+The `/replicate` and `/deplicate` URIMAPs are also bound to the replication port. Restrict the replication port with a
+firewall so that only the partner environment can reach it.
+
 To enable replication for an instance of ZFAM, edit FA##DC in the JCL library and modify the SYSUT1 DD. The valid values
 for type are AA, AS and A1. AA is for active-active replication. AS is for active-standby and A1 is stand alone. The
 second line is the host name and port of the opposing environment. The primary environment will need to have the
