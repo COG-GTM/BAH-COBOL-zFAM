@@ -4,6 +4,8 @@ In the following examples we'll show how to add, update, delete and retrieve val
 - hostname:port - /zos.com:777
 - @path@ - /pro/league/teams/
 
+The zFAM http port (ZFAMNSSL) requires Basic Authentication. Add an `Authorization: Basic BASE64ENCODEDUSERANDPASS==` header to every request; it is omitted from the request headers below.
+
 | Key | Value |
 | --- | --- |
 | mlb_angels | { "name" : "Los Angeles Angles", "players" : 26 } |

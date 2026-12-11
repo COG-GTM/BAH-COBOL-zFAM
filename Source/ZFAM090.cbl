@@ -1527,6 +1527,26 @@
                05  FILLER         PIC  X(16) VALUE '                '.
                05  FILLER         PIC  X(16) VALUE '                '.
 
+               05  FILLER         PIC  9(03) VALUE 401.
+               05  FILLER         PIC  9(02) VALUE  01.
+               05  FILLER         PIC  X(01) VALUE '-'.
+               05  FILLER         PIC  X(03) VALUE '003'.
+               05  FILLER         PIC  X(01) VALUE SPACE.
+               05  FILLER         PIC  X(16) VALUE 'Range DELETE req'.
+               05  FILLER         PIC  X(16) VALUE 'uires an authent'.
+               05  FILLER         PIC  X(16) VALUE 'icated RACF User'.
+               05  FILLER         PIC  X(16) VALUE 'ID              '.
+
+               05  FILLER         PIC  9(03) VALUE 401.
+               05  FILLER         PIC  9(02) VALUE  02.
+               05  FILLER         PIC  X(01) VALUE '-'.
+               05  FILLER         PIC  X(03) VALUE '003'.
+               05  FILLER         PIC  X(01) VALUE SPACE.
+               05  FILLER         PIC  X(16) VALUE 'Range DELETE.  U'.
+               05  FILLER         PIC  X(16) VALUE 'serID not allowe'.
+               05  FILLER         PIC  X(16) VALUE 'd DELETE access '.
+               05  FILLER         PIC  X(16) VALUE 'in FAxxSD       '.
+
       *****************************************************************
       * This must be the last entry in the table.                     *
       *****************************************************************
@@ -1541,7 +1561,7 @@
                05  FILLER         PIC  X(16) VALUE '                '.
                05  FILLER         PIC  X(16) VALUE '                '.
 
-           02  STATUS-TABLE REDEFINES STATUS-ARRAY OCCURS 140 TIMES.
+           02  STATUS-TABLE REDEFINES STATUS-ARRAY OCCURS 142 TIMES.
                05  STATUS-CODE    PIC  9(03).
                05  STATUS-MESSAGE.
                 10 REASON-CODE    PIC  9(02).
