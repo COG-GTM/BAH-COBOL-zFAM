@@ -70,6 +70,10 @@ class RangeDeleteAuthorizationTest(unittest.TestCase):
                    **{'ZT_HDR_zFAM-RangeBegin': 'K1',
                       'ZT_HDR_zFAM-RangeEnd': 'K2',
                       'ZT_HDR_zFAM-RangeType': 'Generic'})
+        dc_file = os.path.join(self.work, 'FA01DC')
+        with open(dc_file, 'w') as f:
+            f.write('type: AA\nhttp://partner.example.com:8080\n')
+        env['ZT_DOC_FA01DC'] = dc_file
         if sd is not None:
             sd_file = os.path.join(self.work, 'FA01SD')
             with open(sd_file, 'w') as f:
@@ -118,8 +122,9 @@ class RangeDeleteAuthorizationTest(unittest.TestCase):
     def test_authenticated_user_with_delete_access_deletes_range(self):
         sd = [sd_entry('RANGEDEL', 'Read', 'x'),
               sd_entry('RANGEDEL', 'delete', 'X')]
-        self.assert_deleted(
-            self.range_delete(auth='BASIC', userid='RANGEDEL', sd=sd))
+        commands = self.range_delete(auth='BASIC', userid='RANGEDEL', sd=sd)
+        self.assertIn('WEB OPEN', commands)
+        self.assert_deleted(commands)
 
     def test_user_id_match_is_case_sensitive_like_zfam001(self):
         sd = [sd_entry('rangedel', 'Delete', 'x')]
